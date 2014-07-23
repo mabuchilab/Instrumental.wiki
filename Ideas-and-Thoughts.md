@@ -37,6 +37,7 @@ This page is a repository for ideas, big and small, that have yet to crystallize
     - The user (via the config file or the `instrument` function) provides a set of keyword params that (hopefully) uniquely define the instrument. The system then tries to find the right driver module/class to use for those params.
     - Basically, we use a brute-force approach. Load a module, call its `_instrument` function on the parameter dict, if it succeeds then we're done. If it raises an exception, we go on to the next module and repeat. This works and could be reasonably robust. However, it has at least one issue:
         - Modules get loaded even if they are unneeded. This could be potentially costly if the module loads a driver, or e.g. starts up VISA or a FakeVISA connection.
+        - Actual bugs that cause exceptions in per-module code are not reported to the user. Instead, the user is just told that 'no matching instrument was found' even though it should have been.
     - So, I've (hackily) augmented this approach by putting in 'drivers/__init__.py' a listing of what params each module supports. That way, if required params are missing, we know that the module cannot possibly successfully create an instrument object. Some issues with this:
         - This adds complication for those writing driver modules. Ideally, creating driver modules should be as simple as possible so that contributors are not discouraged
         - It decouples per-module code from the actual module. This is unsatisying from an elegance standpoint, but has the practical effect that the module and its code int 'drivers/__init__.py' may easily go out of sync
@@ -44,3 +45,11 @@ This page is a repository for ideas, big and small, that have yet to crystallize
     - One hack around all of this is providing a 'module' param which specifies the driver directly. It's not great, but also not terrible for the user, and is trivial to implement. However, it's not useful for `list_instruments()`
 
 - Look into CFFI. Maybe it is a better alternative to ctypes for wrapping drivers.
+
+- NI-DAQmx
+    - How should we address channels? NI uses a path-like syntax, e.g. 'dev0/ai0'. Using context, we can determine the device name and the type of channel (i.e. 'ai') in most (all?) cases. This means we could just use ints to label the channels. However, using strings like 'ai0' could be much better for code readability.
+    - Probably the best solution is to allow both more and less explicit addressing modes. If info is missing, we fill it in with the guessed value.
+    - However, what do we return from something like `get_AO_channels`? The fullname or an abbreviation? Maybe the abbreviation (e.g. 'ai0') by default, and have a flag enabling the fullname.
+    - Digital I/O introduces the concept of 'lines' as well.
+    - DAQmx also supports a wildcard-type syntax for specifying multiple channels/ports in one string. Should we support this?
+    - Should we have objects representing a channel like AI, AO, DI, DO, etc.? Then you could do something like inst.ai0.read().
