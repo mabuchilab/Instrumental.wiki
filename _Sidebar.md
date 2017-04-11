@@ -1,6 +1,6 @@
 ## General
-[[Ideas and Thoughts]]
+* [[Ideas and Thoughts]]
 
 ## Drivers
 * [[Drivers]]
-  * [[Motion : Kinesis]]
+* [[Motion : Kinesis]]
