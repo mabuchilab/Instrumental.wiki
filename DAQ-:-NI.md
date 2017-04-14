@@ -1,0 +1,1 @@
+The current driver uses NiceLib, while an older version used PyDAQmx. The old driver was mostly ported over, but there are definitely still some loose ends and bugs. Reports of bugs or desired features are welcomed.
