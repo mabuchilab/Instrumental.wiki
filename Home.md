@@ -3,4 +3,5 @@
 
 # Drivers
 * [[Drivers]]
+  * [[DAQ : NI]]
   * [[Motion : Kinesis]]
