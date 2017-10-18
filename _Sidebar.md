@@ -1,5 +1,6 @@
 ## General
 * [[Ideas and Thoughts]]
+* [[Interprocess Instrument Usage]]
 
 ## Drivers
 * [[Drivers]]
